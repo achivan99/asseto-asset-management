@@ -23,7 +23,7 @@ class Asseto_test_location(TestCase):
             website="asseto.com",
             phone="1234567890",
             email="asseto@asseto.com",
-            currency="INR",
+            currency="IDR",
             date_format="dd-mm-yyyy",
             logo = "logo.png"
         )
@@ -91,7 +91,7 @@ class Asseto_test_producttype(TestCase):
             website="asseto.com",
             phone="1234567890",
             email="asseto@asseto.com",
-            currency="INR",
+            currency="IDR",
             date_format="dd-mm-yyyy",
             logo = "logo.png"
         )
@@ -112,7 +112,7 @@ class Asseto_test_four(TestCase):
             website="asseto.com",
             phone="1234567890",
             email="asseto@asseto.com",
-            currency="INR",
+            currency="IDR",
             date_format="dd-mm-yyyy",
             logo = "logo.png"
         )
@@ -133,7 +133,7 @@ class Asseto_test_five(TestCase):
             website="asseto.com",
             phone="1234567890",
             email="asseto@asseto.com",
-            currency="INR",
+            currency="IDR",
             date_format="dd-mm-yyyy",
             logo = "logo.png"
         )

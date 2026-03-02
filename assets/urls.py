@@ -15,6 +15,7 @@ urlpatterns = [
     path('update-assets-details/<str:id>/',views.update_in_detail,name='update_in_detail'),
     path('add', views.add, name='add'),
     path('search/<str:page>', views.search, name='search'),
+    path('export-csv', views.export_assets_csv, name='export_assets_csv'),
     #assigned assets
     path('assigned-list', views.assigned_list, name='assigned_list'),
     path('assign-asset', views.assign_assets, name='assign_asset'),

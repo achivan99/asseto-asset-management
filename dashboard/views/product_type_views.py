@@ -38,8 +38,9 @@ def manage_access(user):
 @login_required
 @user_passes_test(manage_access)
 def product_type_list(request):
-    all_product_type_list = ProductType.objects.filter(
-    Q(organization=request.user.organization)|Q(organization=None)).order_by('-created_at')
+    all_product_type_list = ProductType.undeleted_objects.filter(
+    Q(organization=request.user.organization) | Q(organization=None)
+).order_by('-created_at')
     deleted_product_types_count=ProductType.deleted_objects.filter(can_modify=True).count()
 
 

@@ -36,9 +36,9 @@ urlpatterns = [
     # product category urls
     path('product-categories/list', views.product_category_list, name='product_category_list'),
     path('product-categories/add', views.add_product_category,name='add_product_category'),
-    path('product-categories/details/<uuid:id>', views.product_category_details, name='product_category_details'),
-    path('product-categories/delete/<uuid:id>', views.delete_product_category, name='delete_product_category'),
-    path('product-categories/update/<uuid:id>', views.update_product_category, name='update_product_category'),
+    path('product-categories/details/<uuid:id>/', views.product_category_details, name='product_category_details'),
+    path('product-categories/delete/<uuid:id>/', views.delete_product_category, name='delete_product_category'),
+    path('product-categories/update/<uuid:id>/', views.update_product_category, name='update_product_category'),
     path('product-categories/status/<uuid:id>', views.product_category_status, name='product_category_status'),
     path('product-categories/search/<str:page>', views.search_product_category, name='search_product_category'),
 

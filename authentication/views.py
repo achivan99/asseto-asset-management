@@ -45,6 +45,9 @@ from rest_framework.response import Response
 from rest_framework.decorators import api_view, permission_classes, authentication_classes
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from django.conf import settings
+from django.utils import timezone
+from datetime import timedelta
+from assets.models import Asset
 
 
 User = get_user_model()
@@ -200,9 +203,18 @@ def index(request):
         else:
             it.created_at=format_datetime(x=it.created_at,output_format=obj['date_format'])
         # it.created_at=format_datetime(x=it.created_at,output_format=obj['date_format'])
+    today = timezone.now().date()
+    next_month = today + timedelta(days=30)
+
+    warranty_notifications = Asset.objects.filter(
+        organization=request.user.organization,
+        warranty_expiry_date__isnull=False,
+        warranty_expiry_date__range=(today, next_month)
+    )
+
     context = {
-        'currency': obj['currency'] if obj['currency'] else 'INR',
-        'date_format': obj['date_format'],
+    'currency': obj.get('currency') or 'IDR',
+    'date_format': obj['date_format'],
         'sidebar': 'index',
         'product_count': product_count,
         'vendor_count': vendor_count,
@@ -218,7 +230,8 @@ def index(request):
         'users_count': users_count,
         'expiring_assets': expiring_assets,
         'title': 'Dashboard',
-        'license_count': get_license_count
+        'license_count': get_license_count,
+        'warranty_notifications': warranty_notifications
     }
  
     return render(request, 'index.html', context=context)

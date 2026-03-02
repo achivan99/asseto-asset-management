@@ -56,7 +56,13 @@
                             </tr>
                             <tr>
                                 <th scope="row">Product Category</th>
-                                <td>{{asset.product.product_category.parent}}</td>
+                                    <td>{% if asset.product.product_sub_category %}
+                                            {{ asset.product.product_sub_category.parent }}
+                                        {% else %}
+                                            Not Available
+                                        {% endif %}
+                                    </td>
+
                                 <th scope="row">Serial No.</th>
                                 <td>{{asset.serial_no}}</td>
                             </tr>
@@ -76,13 +82,17 @@
                             </tr>
                             <tr>
                                 <th scope="row">Purchase Date</th>
-                                {% if asset.purchase_date == None %} <td>Not Available</td> 
-                                {% else %} <td>{% format_datetime asset.purchase_date %}</td>
-                                {% endif %}
-                                <th scope="row">Warranty Expiry Date</th>
-                                {% if asset.warranty_expiry_date == None %} <td>Not Available</td> 
+                                {% if asset.purchase_date %}
+                                    <td>{% format_datetime asset.purchase_date %}</td>
                                 {% else %}
-                                <td>{% format_datetime asset.warranty_expiry_date %}</td>
+                                    <td>Not Available</td>
+                                {% endif %}
+
+                                <th scope="row">Warranty Expiry Date</th>
+                                {% if asset.warranty_expiry_date %}
+                                    <td>{% format_datetime asset.warranty_expiry_date %}</td>
+                                {% else %}
+                                <td>Not Available</td>
                                 {% endif %}
                             </tr>
                             <tr>
@@ -141,42 +151,50 @@
                         </div>
                     {% endif %}
                     {% if get_custom_data %}
-                    <div class="card mt-3">
-                        <div class="card-header">
-                            <h6>Custom Fields</h6>
-                        </div>
-                        <div class="card-body">
-                            <div class="table-responsive">
-                                {% for cf in get_custom_data %}
-                                     <table class="table table-borderless">
-                                        <tbody>
-                                            <tr>
-                                                <th>{{ cf.field_name }}</th>
-                                                <td>{{ cf.field_value }}</td>
-                                            </tr>
-                                        </tbody>
-                                    </table> 
-                                {% endfor %}
+                        <div class="card mt-3">
+                            <div class="card-header">
+                                <h6>Custom Fields</h6>
+                            </div>
+                            <div class="card-body">
+                                <div class="row g-3">
+                                    {% for cf in get_custom_data %}
+                                        <div class="col-md-6 col-12">
+                                            <div class="d-flex justify-content-between border rounded p-2">
+                                                <strong>{{ cf.field_name }}</strong>
+                                                <span>{{ cf.field_value }}</span>
+                                            </div>
+                                        </div>
+                                    {% endfor %}
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    {% endif %}
+                        {% endif %}
                 </div>
-                <h5 class="pt-5">BARCODE</h5>
-                <div class="d-flex barcode-div">
-                    <div class="asset-barcode">
-                        {{asset_barcode|safe}}
-                    </div>
-                    <div class="barcode-dowload-btn ps-3" style="margin-top: 50px;">
-                        <button
-                            id="download-btn"
-                            type="button"
-                            class="btn btn-secondary rounded"
-                            aria-haspopup="true"
-                            aria-expanded="false"
-                        ><i class="bi bi-download"></i>
-                        </button>
-                    </div>
+                <h5 class="pt-5">QR CODE</h5>
+
+<div class="d-flex barcode-div align-items-center">
+
+    <div class="text-center asset-barcode">
+        <img 
+            src="data:image/png;base64,{{ qr_code }}"
+            style="max-width:220px;"
+            alt="Asset QR Code"
+        >
+        
+    </div>
+
+    <div class="ps-3">
+        <a 
+            href="data:image/png;base64,{{ qr_code }}"
+            download="asset-{{ asset.tag }}.png"
+        >
+            <button class="btn btn-secondary rounded">
+                <i class="bi bi-download"></i>
+            </button>
+        </a>
+    </div>
+
+</div>
                 </div>
             </div>
         </div>

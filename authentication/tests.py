@@ -10,7 +10,7 @@ class User_Test(TestCase):
             website="asseto.com",
             phone="1234567890",
             email="asseto@asseto.com",
-            currency="INR",
+            currency="IDR",
             date_format="dd-mm-yyyy",
             logo = "logo.png"
     )
@@ -62,7 +62,7 @@ class User_Test(TestCase):
             website="asseto2.com",
             phone="123456789",
             email="asseto@asseto2.com",
-            currency="INR2",
+            currency="IDR2",
             date_format="dd-mm-yyyy",
             logo = "logo2.png"
         )
@@ -133,7 +133,7 @@ class User_Test(TestCase):
         self.assertEqual(self.user.organization.website, "asseto.com")
         self.assertEqual(self.user.organization.phone, "1234567890")
         self.assertEqual(self.user.organization.email, "asseto@asseto.com")
-        self.assertEqual(self.user.organization.currency, "INR")
+        self.assertEqual(self.user.organization.currency, "IDR")
         self.assertEqual(self.user.organization.date_format, "dd-mm-yyyy")
         self.assertEqual(self.user.organization.logo, "logo.png")
 
@@ -152,7 +152,7 @@ class User_Test(TestCase):
         self.user.organization.website = "asseto2.com"
         self.user.organization.phone = "123456789"
         self.user.organization.email = "asseto@asseto2.com"
-        self.user.organization.currency = "INR2"
+        self.user.organization.currency = "IDR2"
         self.user.organization.date_format = "dd-mm-yyyy"
         self.user.organization.logo = "logo2.png"
         self.user.address.country = "India"
@@ -182,7 +182,7 @@ class User_Test(TestCase):
         self.assertEqual(self.user.organization.website, "asseto2.com")
         self.assertEqual(self.user.organization.phone, "123456789")
         self.assertEqual(self.user.organization.email, "asseto@asseto2.com")
-        self.assertEqual(self.user.organization.currency, "INR2")
+        self.assertEqual(self.user.organization.currency, "IDR2")
         self.assertEqual(self.user.organization.date_format, "dd-mm-yyyy")
         self.assertEqual(self.user.organization.logo, "logo2.png")
         self.assertEqual(self.user.address.country, "India")

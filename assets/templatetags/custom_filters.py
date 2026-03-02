@@ -25,32 +25,39 @@ def get_at_index(list_obj, index):
 def split(value, key=' '):
     return value.split(key)
 @register.simple_tag(takes_context=True)
-# @register.simple_tag(takes_context=True)
-def format_datetime(context,x):
+def format_datetime(context, x):
     request = context['request']
-    obj=get_currency_and_datetime_format(request.user.organization)
+    obj = get_currency_and_datetime_format(request.user.organization)
+
     if obj and obj['date_format']:
-        output_format=obj['date_format']
+        output_format = obj['date_format']
     else:
-        output_format='DD-MM-YYYY'
-    """Convert datetime object to the specified output format."""
-    # x = datetime.datetime.now()
-    if isinstance(x, str):
-        x = parse(x)
- 
-    formats = {
-        'DD-MM-YYYY': '%d-%m-%Y',
-        'YYYY-MM-DD': '%Y-%m-%d',
-        'Day Month DD, Year': '%A %B %d, %Y',   
-        'Month DD, YYYY': '%B %d, %Y',
-        'DD/MM/YYYY': '%d/%m/%Y',
-        'MM/DD/YYYY': '%m/%d/%Y'
-    }
- 
-    if output_format not in formats:
-        raise ValueError("Invalid format. Choose from: " + ", ".join(formats.keys()))
- 
-    return x.strftime(formats[output_format])
+        output_format = 'DD-MM-YYYY'
+
+    # 🛑 TAMBAHAN PENTING
+    if not x:
+        return "Not Available"
+
+    try:
+        if isinstance(x, str):
+            x = parse(x)
+
+        formats = {
+            'DD-MM-YYYY': '%d-%m-%Y',
+            'YYYY-MM-DD': '%Y-%m-%d',
+            'Day Month DD, Year': '%A %B %d, %Y',
+            'Month DD, YYYY': '%B %d, %Y',
+            'DD/MM/YYYY': '%d/%m/%Y',
+            'MM/DD/YYYY': '%m/%d/%Y'
+        }
+
+        if output_format not in formats:
+            return "Not Available"
+
+        return x.strftime(formats[output_format])
+
+    except Exception:
+        return "Not Available"
 
 @register.simple_tag(takes_context=True)
 def dynamic_display_name(context,fullname):

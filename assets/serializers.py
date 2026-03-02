@@ -1,6 +1,8 @@
 import json
 from rest_framework import serializers
 from assets.models import Asset, AssetImage, AssetStatus, AssignAsset
+from products.models import Product
+from dashboard.models import ProductCategory
 from dashboard.models import CustomField
 from common.convert_base64_image import convert_image
 from django.utils import timezone
@@ -22,7 +24,20 @@ class DictionaryListField(serializers.ListField):
 class CustomFieldSerializer(serializers.Serializer):
     field_name = serializers.CharField()
     field_value = serializers.CharField()
+
+class ProductCategorySerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ProductCategory
+        fields = ['id', 'name']
+
+class ProductSerializer(serializers.ModelSerializer):
+    product_sub_category = ProductCategorySerializer(read_only=True)
+
+    class Meta:
+        model = Product
+        fields = ['id', 'name', 'product_sub_category']
 class AssetSerializer(serializers.ModelSerializer):
+    product = ProductSerializer(read_only=True)
     name = serializers.CharField(required=False)
     images = serializers.ListField(
         child=serializers.ImageField(required=False, allow_null=True),

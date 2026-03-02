@@ -1,4 +1,14 @@
 from assets.modlues import *
+import qrcode
+from PIL import Image, ImageDraw, ImageFont
+from io import BytesIO
+import base64
+from django.db.models import Q
+from django.core.paginator import Paginator
+from django.http import HttpResponse
+import csv
+from django.utils import timezone
+from datetime import timedelta
 
 get_host = lambda request: request.build_absolute_uri('/')
 IS_DEMO = os.environ.get('IS_DEMO')
@@ -35,12 +45,129 @@ def manage_access_for_assign_assets(user):
 
     return False
 
+def get_warranty_notifications(user):
+    today = timezone.now().date()
+    next_month = today + timedelta(days=30)
+
+    return Asset.objects.filter(
+        organization=user.organization,
+        warranty_expiry_date__isnull=False,
+        warranty_expiry_date__range=(today, next_month)
+    )
+
 @login_required
 @user_passes_test(manage_access_for_assets)
 def listed(request):
-    assets_qs=filtered_asset(request)
-    context=create_asset_list(request,assets_qs)
-    return render(request, 'assets/list.html', context=context)
+
+    search_query = request.GET.get("search", "").strip()
+
+    assets = Asset.objects.filter(
+        organization=request.user.organization
+    ).select_related(
+        "product",
+        "vendor",
+        "location",
+        "asset_status"
+    ).prefetch_related(
+        "assignasset_set",
+        "images"
+    ).order_by("-created_at")
+
+    if search_query:
+        assets = assets.filter(
+            Q(tag__icontains=search_query) |
+            Q(name__icontains=search_query) |
+            Q(serial_no__icontains=search_query) |
+            Q(description__icontains=search_query) |
+            Q(product__name__icontains=search_query) |
+            Q(product__product_type__name__icontains=search_query) |
+            Q(vendor__name__icontains=search_query) |
+            Q(location__office_name__icontains=search_query) |
+            Q(asset_status__name__icontains=search_query) |
+            Q(assignasset__user__full_name__icontains=search_query)
+        ).distinct()
+
+    paginator = Paginator(assets, 10)
+    page_number = request.GET.get("page")
+    page_object = paginator.get_page(page_number)
+
+    # 🔥 REBUILD DATA YANG TEMPLATE BUTUHKAN
+
+    asset_images = {
+        asset.id: asset.images.order_by("-uploaded_at").first()
+        for asset in page_object
+    }
+
+    asset_user_map = {}
+    for asset in page_object:
+        assigned = AssignAsset.objects.filter(asset=asset).select_related("user").first()
+        if assigned:
+            asset_user_map[asset.id] = assigned.user
+    
+    context = {
+        "page_object": page_object,
+        "search_query": search_query,
+        "asset_images": asset_images,
+        "asset_user_map": asset_user_map,
+    }
+
+    return render(request, "assets/list.html", context)
+
+@login_required
+@user_passes_test(manage_access_for_assets)
+def export_assets_csv(request):
+
+    search_query = request.GET.get("search", "").strip()
+
+    assets = Asset.objects.filter(
+        organization=request.user.organization
+    ).select_related(
+        "product",
+        "vendor",
+        "location",
+        "asset_status"
+    )
+
+    if search_query:
+        assets = assets.filter(
+            Q(tag__icontains=search_query) |
+            Q(name__icontains=search_query) |
+            Q(serial_no__icontains=search_query) |
+            Q(description__icontains=search_query) |
+            Q(product__name__icontains=search_query) |
+            Q(product__product_type__name__icontains=search_query) |
+            Q(vendor__name__icontains=search_query) |
+            Q(location__office_name__icontains=search_query) |
+            Q(asset_status__name__icontains=search_query) |
+            Q(assignasset__user__full_name__icontains=search_query)
+        ).distinct()
+
+    response = HttpResponse(content_type="text/csv")
+    response["Content-Disposition"] = 'attachment; filename="assets.csv"'
+
+    writer = csv.writer(response)
+    writer.writerow([
+        "Asset Tag",
+        "Asset Name",
+        "Product Type",
+        "Product",
+        "Vendor",
+        "Location",
+        "Status",
+    ])
+
+    for asset in assets:
+        writer.writerow([
+            asset.tag,
+            asset.name,
+            asset.product.product_type if asset.product else "",
+            asset.product.name if asset.product else "",
+            asset.vendor.name if asset.vendor else "",
+            asset.location.office_name if asset.location else "",
+            asset.asset_status.name if asset.asset_status else "",
+        ])
+
+    return response
 
 @login_required
 @permission_required('authentication.view_asset')
@@ -53,7 +180,37 @@ def details(request, id):
     get_asset_img=AssetImage.objects.filter(asset=asset).order_by('-uploaded_at').values()
     asset_barcode = generate_barcode(asset.tag)
     context=asset_details(request,get_audit_history,get_audit_image,asset,assiggned_asset,assetSpecifications,get_asset_img,asset_barcode)
+    url = request.build_absolute_uri()
     
+    asset_url = f"http://192.168.10.15:8000/assets/details/{asset.id}"
+
+    qr_img = qrcode.make(asset_url).convert("RGB")
+
+    width, height = qr_img.size
+    canvas = Image.new("RGB", (width, height + 60), "white")
+    canvas.paste(qr_img, (0, 0))
+
+    draw = ImageDraw.Draw(canvas)
+
+    try:
+        font = ImageFont.truetype("arial.ttf", 28)
+    except:
+        font = ImageFont.load_default()
+
+    text = asset.tag
+    text_w, text_h = draw.textbbox((0,0), text, font=font)[2:4]
+
+    draw.text(
+        ((width - text_w) // 2, height + 10),
+        text,
+        fill="black",
+        font=font
+    )
+
+    buffer = BytesIO()
+    canvas.save(buffer, format="PNG")
+
+    context["qr_code"] = base64.b64encode(buffer.getvalue()).decode()
     return render(request, 'assets/detail.html', context=context)
 
 @login_required
@@ -61,7 +218,7 @@ def details(request, id):
 def add(request):
     image_form=AssetImageForm()
     if request.method == 'POST':
-        form = AssetForm(request.POST, organization=request.user.organization_id)
+        form = AssetForm(request.POST, organization=request.user.organization)
         if form.is_valid():
             asset = form.save(commit=False)
             asset.organization = request.user.organization
@@ -78,7 +235,7 @@ def add(request):
             messages.success(request, "Asset added successfully.")
             return redirect('assets:list')
     else:
-        form = AssetForm(organization=request.user.organization_id)
+        form = AssetForm(organization=request.user.organization)
         autogenerated_tag(request,form)
 
     context = {
@@ -270,49 +427,70 @@ def update_in_detail(request, id):
     asset = get_object_or_404(Asset, pk=id, organization=request.user.organization)
     org = request.user.organization
 
-    asset_images = AssetImage.objects.filter(asset=asset).order_by('-uploaded_at')
+    asset_images = AssetImage.objects.filter(asset=asset)
     asset_specs = AssetSpecification.objects.filter(asset=asset)
+
     custom_fields = CustomField.objects.filter(
-        entity_type='asset', object_id=asset.id, organization=org
+        entity_type='asset',
+        object_id=asset.id,
+        organization=org
     )
-    if request.method == 'DELETE':
-        return delete_asset_images(request, asset)
 
     if request.method == 'POST':
         form = AssetForm(request.POST, instance=asset, organization=org)
-        image_form = AssetImageForm(request.POST, request.FILES)
 
-        if form.is_valid() and image_form.is_valid():
-            form.save()
-            save_new_images(request, asset)
-            update_existing_custom_fields(request, custom_fields)
+        if form.is_valid():
+           asset = form.save(commit=False)
 
-            messages.success(request, "Asset updated successfully.")
-            if request.user.email_notification==True:
-                send_email(request.user.email,notifications_title='Updated asset',notification_text=f'{asset.name} is Updated.')
-            if request.user.slack_notification==True:
-                slack_notification(request,f"{asset.name}  updated successfully",asset.id,asset.tag)
-            # return redirect('assets:update_in_detail', id=asset.id)
-            return redirect(f'/assets/details/{asset.id}')
+            # pastikan status lama tetap ada
+        asset.status = Asset.objects.get(pk=asset.pk).status
+
+            # pastikan asset_status ada
+        if not asset.asset_status:
+                asset.asset_status = AssetStatus.objects.filter(name='Available').first()
+
+        asset.save()
+
+            # ✅ save images
+        for img in request.FILES.getlist('image'):
+                AssetImage.objects.create(asset=asset, image=img)
+
+            # ✅ update existing custom fields
+        for cf in custom_fields:
+                value = request.POST.get(f'existing_{cf.pk}')
+                if value is not None:
+                    cf.field_value = value
+                    cf.save()
+
+            # ✅ add new custom fields
+        names = request.POST.getlist('custom_field_name[]')
+        values = request.POST.getlist('custom_field_value[]')
+
+        for name, value in zip(names, values):
+                if name.strip() and value.strip():
+                    CustomField.objects.create(
+                        entity_type='asset',
+                        object_id=asset.id,
+                        field_name=name,
+                        field_value=value,
+                        organization=org
+                    )
+
+        messages.success(request, "Asset updated successfully.")
+        return redirect(f'/assets/details/{asset.id}')
+
     else:
         form = AssetForm(instance=asset, organization=org)
-        image_form = AssetImageForm()
 
     context = {
-        'sidebar': 'assets',
-        'submenu': 'list',
         'form': form,
-        'image_form': image_form,
-        'asset_images': asset_images,
         'asset': asset,
+        'asset_images': asset_images,
         'assetSpecifications': asset_specs,
         'custom_fields': custom_fields,
-        'title': f'Update-{asset.tag}-{asset.name}',
     }
-    if request.path == f'/assets/update-assets-details/{id}/':
-        return render(request, 'assets/update-assets-in-detail.html', context)
-    else:
-        return render(request, 'assets/update-assets.html', context)
+
+    return render(request, 'assets/update-assets.html', context)
 
 @login_required
 def piechart_status_data(request):

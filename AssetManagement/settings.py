@@ -35,16 +35,21 @@ DEBUG=True
 SECRET_KEY = os.environ.get('SECRET_KEY')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = config('DEBUG') or False
+DEBUG = True
 if DEBUG:
-    ALLOWED_HOSTS = ['*']
+    ALLOWED_HOSTS = [
+    '127.0.0.1',
+    'localhost',
+    '192.168.10.15',
+    '.onrender.com',
+]
 
 else:
     ALLOWED_HOSTS = [os.environ.get('ALLOWED_HOSTS')] if os.environ.get('ALLOWED_HOSTS') else ['.onrender.com']
 
 CSRF_TRUSTED_ORIGINS = [os.environ.get('CSRF_TRUSTED_ORIGINS')] if os.environ.get('CSRF_TRUSTED_ORIGINS') else ['https://*.onrender.com']
 
-LOCALHOST_URL = 'http:127.0.0.1:8000'
+LOCALHOST_URL = 'http://127.0.0.1:8000'
 DEV_URL = os.environ.get('DEV_URL') if os.getcwd() == "/app" else None
 
 # Application definition
@@ -157,12 +162,12 @@ WSGI_APPLICATION = 'AssetManagement.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': os.environ.get('DB_ENGINE'),
-        'NAME':  os.environ.get('DB_NAME'),
-        'USER':  os.environ.get('DB_USERNAME'),
-        'PASSWORD':  os.environ.get('DB_PASSWORD'),
-        'HOST':  os.environ.get('DB_HOST'),
-        'PORT':  os.environ.get('DB_PORT'),
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'asseto_db',
+        'USER': 'root',
+        'PASSWORD': '',
+        'HOST': '127.0.0.1',
+        'PORT': '3306',
     }
 }
 # DATABASES = {

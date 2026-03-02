@@ -9,7 +9,7 @@ class Asseto_test_add(TestCase):
             website="asseto.com",
             phone="1234567890",
             email="asseto@asseto.com",
-            currency="INR",
+            currency="IDR",
             date_format="dd-mm-yyyy",
             logo = "logo.png"
         )

@@ -80,17 +80,24 @@ class AddProductsForm(forms.ModelForm):
                 self.initial['product_category'] = self.instance.product_sub_category
     class Meta:
         model = Product
-        fields = ['name', 'product_picture', 'manufacturer',
-                  'description','product_category','product_sub_category','product_type','eol','model','audit_interval']
+        fields = ['name','product_picture','manufacturer',
+                'description','product_sub_category','product_type',
+                'eol','model','audit_interval']
     
     def save(self, commit=True):
         instance = super().save(commit=False)
 
-        # Save product_sub_category as product_category
-        instance.product_category = self.cleaned_data['product_sub_category']
+        sub_category = self.cleaned_data.get('product_sub_category')
+        category = self.cleaned_data.get('product_category')
+
+        if sub_category:
+            instance.product_sub_category = sub_category
+        else:
+            instance.product_sub_category = category
 
         if commit:
             instance.save()
+
         return instance
 
 class ProductImageForm(forms.ModelForm):

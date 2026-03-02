@@ -10,7 +10,7 @@ class Asseto_test(TestCase):
             website="asseto.com",
             phone="1234567890",
             email="asseto@asseto.com",
-            currency="INR",
+            currency="IDR",
             date_format="dd-mm-yyyy",
             logo = "logo.png"
         )
@@ -67,7 +67,7 @@ class DeleteProduct(TestCase):
             website="asseto.com",
             phone="1234567890",
             email="asseto@asseto.com",
-            currency="INR",
+            currency="IDR",
             date_format="dd-mm-yyyy",
             logo = "logo.png"
         )

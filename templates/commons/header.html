@@ -39,6 +39,40 @@
     <script defer src="{% static 'js/app.js' %}"></script>
 </head>
 <style>
+    .notification-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 9999;
+}
+
+.toast-notification {
+    min-width: 320px;
+    background: #1f2937;
+    color: #fff;
+    padding: 15px 20px;
+    margin-top: 10px;
+    border-radius: 10px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    animation: slideIn 0.4s ease;
+    font-size: 14px;
+}
+
+.toast-notification.warning {
+    border-left: 5px solid #f59e0b;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(120%);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
     .user-dropdown-menu {
     min-width: 11rem;
 }
@@ -244,10 +278,16 @@
                         </div>
                     </div>
                 </div>
-
+                
                 {% if messages %}
                     {% for message in messages %}
                         {% if message.tags == 'error' %}
+                        <script>
+                document.addEventListener("DOMContentLoaded", function () {
+
+                    
+                });
+                </script>
                             <script>
                                 Toastify({
                                     text: "{{ message }}",

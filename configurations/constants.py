@@ -45,7 +45,7 @@ CURRENCY_CHOICES = [
     (3, 'AED'),
     (4, 'SAR'),
     (5, 'KWD'),
-    (6, 'INR'),
+    (6, 'IDR'),
     (7, 'JPY'),
 ]
 

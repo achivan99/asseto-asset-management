@@ -40,14 +40,14 @@ def manage_access(user):
 @user_passes_test(manage_access)
 def product_category_list(request):
     all_product_category_list = (
-        ProductCategory.objects
-        .filter(
-            Q(organization=None) |
-            Q(organization=request.user.organization)
-        )
-        .exclude(name='Root')
-        .order_by('-created_at')
+    ProductCategory.undeleted_objects
+    .filter(
+        Q(organization=None) |
+        Q(organization=request.user.organization)
     )
+    .exclude(name='Root')
+    .order_by('-created_at')
+)
 
     deleted_product_categories_count = (
         ProductCategory.objects
@@ -136,11 +136,18 @@ def delete_product_category(request, id):
 
     if request.method == 'POST':
         product_category = get_object_or_404(
-            ProductCategory.undeleted_objects, pk=id, organization=request.user.organization)
+            ProductCategory.objects.filter(
+                Q(organization=None) | Q(organization=request.user.organization)
+            ),
+            pk=id
+        )
+
         product_category.status = False
         product_category.soft_delete()
+
         history_id = product_category.history.first().history_id
         product_category.history.filter(pk=history_id).update(history_type='-')
+
         messages.success(request, 'Product Category deleted successfully')
 
     return redirect(request.META.get('HTTP_REFERER'))
@@ -151,7 +158,11 @@ def delete_product_category(request, id):
 def update_product_category(request, id):
 
     product_category = get_object_or_404(
-        ProductCategory.undeleted_objects, pk=id, organization=request.user.organization)
+    ProductCategory.undeleted_objects.filter(
+        Q(organization=None) | Q(organization=request.user.organization)
+    ),
+    pk=id
+)
     form = ProductCategoryForm(request.POST or None, instance=product_category,
     organization=request.user.organization,  pk=product_category.id)
 
@@ -170,7 +181,11 @@ def update_product_category(request, id):
 def product_category_status(request, id):
     if request.method == "POST":
         product_category = get_object_or_404(
-            ProductCategory.undeleted_objects, pk=id, organization=request.user.organization)
+    ProductCategory.undeleted_objects.filter(
+        Q(organization=None) | Q(organization=request.user.organization)
+    ),
+    pk=id
+)
         product_category.status = False if product_category.status else True
         product_category.save()
     return HttpResponse(status=204)
@@ -200,3 +215,23 @@ def get_subcategories(request):
     else:
         data = []
     return JsonResponse(data, safe=False)
+
+@login_required
+@permission_required('authentication.delete_product_type')
+def delete_product_type(request, id):
+
+    if request.method == 'POST':
+        product_type = get_object_or_404(
+            ProductType.undeleted_objects,
+            pk=id
+        )
+
+        product_type.status = False
+        product_type.soft_delete()
+
+        history_id = product_type.history.first().history_id
+        product_type.history.filter(pk=history_id).update(history_type='-')
+
+        messages.success(request, 'Product Type deleted successfully')
+
+    return redirect(request.META.get('HTTP_REFERER'))

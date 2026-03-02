@@ -1,0 +1,1 @@
+web: gunicorn AssetManagement.wsgi:application

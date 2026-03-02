@@ -318,6 +318,24 @@ document.addEventListener("DOMContentLoaded", function() {
         }
     }
 </script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
 
+    {% if warranty_notifications %}
+        {% for asset in warranty_notifications %}
+            Toastify({
+                text: "⚠ Warranty for {{ asset.name|escapejs }} expires on {{ asset.warranty_expiry_date }}",
+                duration: 8000,
+                close: true,
+                gravity: "bottom",
+                position: "right",
+                backgroundColor: "#f59e0b",
+                stopOnFocus: true
+            }).showToast();
+        {% endfor %}
+    {% endif %}
+
+});
+</script>
 </body>
 </html>

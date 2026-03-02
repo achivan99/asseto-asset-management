@@ -285,22 +285,7 @@
                 </div>
             {% endif %}
             </div>
-            {% if perms.authentication.add_assign_asset or perms.authentication.reassign_assign_asset or perms.authentication.delete_assign_asset %}
-                <div class="page-heading">    
-                    <h3>Asset Graphs</h3>
-                </div>
-                </br>
-                <div class="container-fluid">
-                    <div class="row gx-3">
-                        <div class="col-12 col-md-6 mb-3">
-                            <div class="abc" id="donutchart"></div>
-                        </div>
-                        <div class="col-12 col-md-6 mb-3">
-                            <div class="abc" id="donutchartt"></div>
-                        </div>
-                    </div>
-                </div>
-            {% endif %}
+            
 
             
             <br>
@@ -322,7 +307,7 @@
                                     {% if expiring_assets %}
                                     <thead>
                                         <tr>
-                                            <th>Sl No.</th>
+                                            <th>Assets Tag</th>
                                             <th>Name</th>
                                             <th>Current State</th>
                                             <th>Warranty Expiry Date</th>
@@ -331,10 +316,12 @@
                                     <tbody>
                                         {% for asset  in expiring_assets %}
                                             <tr>
-                                                <td class="col-3">
-                                                    <div class="d-flex align-items-center">
-                                                        <p class="font-bold ms-3 mb-0">{{forloop.counter}}</p>
-                                                    </div>
+                                                <td>
+                                                    <a href="{% url 'assets:details' asset.id %}" 
+                                                    class="text-decoration-none fw-semibold"
+                                                    style="color:#2563eb;">
+                                                        {{ asset.tag }}
+                                                    </a>
                                                 </td>
                                                 <td class="col-auto">
                                                     <p class="mb-0">
@@ -372,49 +359,7 @@
                 <div class="page-heading">
                     <h3>Recently Added</h3>
                 </div>
-                {% if perms.authentication.view_vendor or perms.authentication.add_vendor or perms.authentication.edit_vendor or perms.authentication.delete_vendor %}
-                <div class="col-12 col-xl-6">
-                    <div class="card">
-                        <div class="card-header">
-                            <h4>Vendors</h4>
-                        </div>
-                        <div class="card-body">
-                            <div class="table-responsive">
-                                <table class="table table-hover table-lg">
-                                    <thead>
-                                        <tr>
-                                            <th>Sl No.</th>
-                                            <th>Name</th>
-                                            <th>Date</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {% for vendor in latest_vendor_list %}
-                                            <tr>
-                                                <td class="col-3">
-                                                    <div class="d-flex align-items-center">
-                                                        <p class="font-bold ms-3 mb-0">{{forloop.counter}}</p>
-                                                    </div>
-                                                </td>
-                                                <td class="col-auto">
-                                                    <p class="mb-0">
-                                                        {{vendor.name}}
-                                                    </p>
-                                                </td>
-                                                <td class="col-auto">
-                                                    <p class="mb-0">
-                                                        {% format_datetime vendor.created_at %}
-                                                    </p>
-                                                </td>
-                                            </tr>
-                                         {% endfor %}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                {% endif %}
+                
                 {% if perms.authentication.view_product or perms.authentication.add_product or perms.authentication.edit_product or perms.authentication.delete_product %}
                 <div class="col-12 col-xl-6">
                     <div class="card">
@@ -426,7 +371,7 @@
                                 <table class="table table-hover table-lg">
                                     <thead>
                                         <tr>
-                                            <th>Sl No.</th>
+                                            <th>No</th>
                                             <th>Name</th>
                                             <th>Date</th>
                                         </tr>
@@ -458,91 +403,8 @@
                     </div>
                 </div>
                 {% endif %}
-                {% if perms.authentication.view_location or perms.authentication.add_location or perms.authentication.edit_location or perms.authentication.delete_location %}
-                <div class="col-12 col-xl-6">
-                    <div class="card">
-                        <div class="card-header">
-                            <h4>Locations</h4>
-                        </div>
-                        <div class="card-body">
-                            <div class="table-responsive">
-                                <table class="table table-hover table-lg">
-                                    <thead>
-                                        <tr>
-                                            <th>Sl No.</th>
-                                            <th>Address</th>
-                                            <th>Date</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {% for location in all_location_list %}
-                                            <tr>
-                                                <td class="col-3">
-                                                    <div class="d-flex align-items-center">
-                                                        <p class="font-bold ms-3 mb-0">{{forloop.counter}}</p>
-                                                    </div>
-                                                </td>
-                                                <td class="col-auto">
-                                                    <p class="mb-0">
-                                                        {{location.address.address_line_one}}
-                                                </td>                                
-                                                <td class="col-auto">
-                                                    <p class="mb-0">
-                                                        {% format_datetime location.created_at %}
-                                                    </p>
-                                                </td>
-                                            </tr>
-                                        {% endfor %}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                {% endif %}
-                {% if request.user.is_superuser %}
-                <div class="col-12 col-xl-6">
-                    <div class="card">
-                        <div class="card-header">
-                            <h4>Users</h4>
-                        </div>
-                        <div class="card-body">
-                            <div class="table-responsive">
-                                <table class="table table-hover table-lg">
-                                    <thead>
-                                        <tr>
-                                            <th>Sl No.</th>
-                                            <th>Name</th>
-                                            <th>Date</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {% for users in latest_users_list %}
-                                        <tr>
-                                            <td class="col-3">
-                                                <div class="d-flex align-items-center">
-                                                    <p class="font-bold ms-3 mb-0">{{forloop.counter}}</p>
-                                                </div>
-                                            </td>
-                                            <td class="col-auto">
-                                                <p class="mb-0">
-                                                    {% dynamic_display_name users.full_name %}
-                                                </p>
-                                            </td>
-                                            <td class="col-auto">
-                                                <p class="mb-0">
-                                                    {% format_datetime users.created_at %}
-                                                </p>
-                                            </td>
-                                        </tr>
-                                        {% endfor %}
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            {% endif %}
+                
+                
             </div>
         </div>
     </section>

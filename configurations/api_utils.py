@@ -42,7 +42,7 @@ def get_localization_configurations(request):
             # 'timezone': get_localization_configurations_data.timezone,
             'currency': 6,
             'name_display_format': 0,
-            'currency_value': "INR",
+            'currency_value': "IDR",
             'date_format_value': "DD/MM/YYYY",
         }
     obj.append(dict)
